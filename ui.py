@@ -113,7 +113,7 @@ class LineageHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path in ("/", "/index.html"):
-            self._send_file(STATIC_DIR / "index.html", "text/html; charset=utf-8")
+            self._send_file(ROOT / "index.html", "text/html; charset=utf-8")
         elif parsed.path == "/api/state":
             self._send_json(_get_state())
         else:

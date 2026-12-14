@@ -699,9 +699,58 @@ WHERE TRIM(LOWER(c.status)) = 'active';`,
       replayTimers.push(t1, t2);
     }
 
+    const FALLBACK_STATE = {
+      smoke: {
+        ok: true,
+        trunk_file_after_fork_mutation: "trunk-v0",
+        fork_file_after_mutation: "fork-v1-mutated"
+      },
+      archil_bench: {
+        gen0_train: { passed: 1, total: 4, tool_calls: 16 },
+        gen0_holdout: {
+          passed: 0, total: 4, tool_calls: 17,
+          details: [
+            { id: "h01", passed: false, reason: "empty_sql", tool_calls: 6 },
+            { id: "h02", passed: false, reason: "empty_sql", tool_calls: 3 },
+            { id: "h04", passed: false, reason: "empty_sql", tool_calls: 5 },
+            { id: "h07", passed: false, reason: "empty_sql", tool_calls: 3 }
+          ]
+        },
+        variants: [
+          { branch: "bench-gen1-b2", mutation: "m02_dedupe_orders", passed: 1, total: 4, tool_calls: 14 },
+          { branch: "bench-gen1-b1", mutation: "m01_date_parsing", passed: 1, total: 4, tool_calls: 18 }
+        ],
+        holdout_questions: ["h01", "h02", "h04", "h07"],
+        gen1_holdout: {
+          passed: 2, total: 4, tool_calls: 15,
+          details: [
+            { id: "h01", passed: true, reason: "ok", tool_calls: 4 },
+            { id: "h02", passed: false, reason: "row_count_mismatch: expected 11, got 1", tool_calls: 6 },
+            { id: "h04", passed: true, reason: "ok", tool_calls: 3 },
+            { id: "h07", passed: false, reason: "empty_sql", tool_calls: 2 }
+          ]
+        }
+      },
+      train_questions: [
+        { id: "t01", question: "What is the total deduplicated order revenue in dollars?" },
+        { id: "t03", question: "Return monthly deduplicated order revenue in dollars (YYYY-MM and revenue_dollars), ordered by month." }
+      ],
+      holdout_questions: [
+        { id: "h01", question: "What is the total deduplicated order revenue in dollars for active customers only (case-insensitive, trimmed)?" },
+        { id: "h02", question: "Return monthly refund totals in dollars (YYYY-MM and refund_dollars), ordered by month." },
+        { id: "h04", question: "Deduplicated order count by product category, bucketing NULL as 'Uncategorized'." },
+        { id: "h07", question: "How many customers are NOT active (case-insensitive, trimmed)?" }
+      ]
+    };
+
     async function loadState() {
-      const res = await fetch('/api/state');
-      STATE = await res.json();
+      try {
+        const res = await fetch('/api/state');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        STATE = await res.json();
+      } catch (_) {
+        STATE = FALLBACK_STATE;
+      }
       render();
     }
 

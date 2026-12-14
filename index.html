@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fig. 1 — Lineage: Self-Grafting SQL Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F9F5EB;
+      --card: #FFFDF8;
+      --tray: #F0EAE0;
+      --grid: rgba(31, 35, 29, 0.065);
+      --ink: #1B1E19;
+      --muted: #60665C;
+      --pink: #B84A58;
+      --pink-soft: rgba(184, 74, 88, 0.11);
+      --green: #1E5631;
+      --green-soft: rgba(30, 86, 49, 0.11);
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 26px 24px 48px;
+    }
+
+    /* Editorial Header — no box, pure field-guide typography */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .fig-heading {
+      font-family: var(--serif);
+      font-size: 42px;
+      line-height: 1.05;
+      margin: 0 0 6px 0;
+      letter-spacing: -0.01em;
+    }
+    .fig-num {
+      border-bottom: 3px solid var(--pink);
+      padding-bottom: 2px;
+      margin-right: 10px;
+    }
+    .fig-italic {
+      font-style: italic;
+      font-weight: 400;
+    }
+    .tagline {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .top-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn:hover { background: var(--tray); }
+    .btn.green {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--paper);
+    }
+
+    /* Stage timeline pills */
+    .timeline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .steps-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(27, 30, 25, 0.25);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .step-chip.active {
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--paper);
+      font-weight: 600;
+    }
+    .live-caption {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid rgba(27, 30, 25, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* Main Hero Canvas — pure SVG + floating editorial elements */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+    }
+    svg.hero-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -20; }
+    }
+    .flow-dash {
+      stroke-dasharray: 5 5;
+      animation: flowDash 0.85s linear infinite;
+    }
+    @keyframes haloPulse {
+      0%, 100% { opacity: 0.22; transform: scale(0.96); }
+      50% { opacity: 0.88; transform: scale(1.06); }
+    }
+    .halo-anim {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: haloPulse 1.1s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flow-dash { animation: none; }
+      .halo-anim { animation: none; opacity: 0.8; }
+    }
+
+    /* Bottom Strip: Narrow 4-Step Log + Minimal Query Bar */
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: 0.85fr 1.45fr;
+      gap: 18px;
+      margin-top: 14px;
+      align-items: start;
+    }
+    .mini-panel {
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .mini-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 8px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .log-row {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      background: var(--paper);
+      border: 1px solid rgba(27, 30, 25, 0.14);
+      display: flex;
+      justify-content: space-between;
+    }
+    .log-row.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 600;
+    }
+    .log-row.error {
+      border-color: var(--pink);
+      background: var(--pink-soft);
+      color: var(--pink);
+    }
+
+    .ask-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .ask-row input {
+      flex: 1;
+      min-width: 200px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid rgba(27, 30, 25, 0.25);
+      background: var(--paper);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--green); }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .result-table th, .result-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(27, 30, 25, 0.15);
+    }
+    .result-table th { color: var(--muted); font-size: 11px; }
+
+    /* Details Drawer */
+    .details-drawer {
+      display: none;
+      margin-top: 18px;
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .details-drawer.open { display: block; }
+    pre {
+      background: var(--paper);
+      border: 1px solid rgba(27, 30, 25, 0.2);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 860px) {
+      .page { padding: 14px 12px 32px; }
+      .fig-heading { font-size: 30px; }
+      .bottom-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="top-bar">
+      <div class="brand">
+        <h1 class="fig-heading">
+          <span class="fig-num">Fig. 1</span>
+          <span class="fig-italic">self-grafting SQL agent on Archil</span>
+        </h1>
+        <p class="tagline">Test changes to a SQL agent without touching the original.</p>
+      </div>
+      <div class="top-controls">
+        <button class="btn green" id="btn-tour" onclick="toggleTour()">Pause Animation</button>
+        <button class="btn" onclick="replayRecordedRun()">Replay Query</button>
+        <button class="btn" onclick="toggleDetails()">Details</button>
+      </div>
+    </header>
+
+    <div class="timeline-bar">
+      <div class="steps-row" id="stage-chips">
+        <span class="step-chip" onclick="setStage(0)">1. Trunk (Gen 0)</span>
+        <span class="step-chip" onclick="setStage(1)">2. Archil Fork × 2</span>
+        <span class="step-chip" onclick="setStage(2)">3. Score &amp; Prune</span>
+        <span class="step-chip active" onclick="setStage(3)">4. Graft Winner</span>
+      </div>
+      <div class="live-caption" id="state-text-label">State: Idle</div>
+    </div>
+
+    <div class="canvas-wrap">
+      <svg id="hero-svg" class="hero-svg" viewBox="0 0 1120 470" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div class="bottom-strip">
+      <div class="mini-panel">
+        <div class="mini-title">
+          <span>Step Log (last 4)</span>
+          <span id="run-mode-label">Recorded run</span>
+        </div>
+        <ul class="log-list" id="step-log-list"></ul>
+      </div>
+
+      <div class="mini-panel">
+        <div class="mini-title">
+          <span>Ask the Messy Warehouse (DuckDB)</span>
+          <span>data/warehouse.duckdb</span>
+        </div>
+        <div class="ask-row">
+          <input type="text" id="ask-input" placeholder="Ask a plain-English question..." />
+          <button class="btn green" id="btn-ask" onclick="askQuestion()">Run Query</button>
+        </div>
+        <div class="presets" id="preset-buttons"></div>
+        <div id="ask-result-box"></div>
+      </div>
+    </div>
+
+    <div class="details-drawer" id="details-drawer">
+      <div class="mini-title">
+        <span>Full SQL Log</span>
+        <span id="details-mode">Recorded run</span>
+      </div>
+      <pre id="full-sql-log"></pre>
+      <div class="mini-title" style="margin-top: 16px;">
+        <span>Holdout Verification (Never Trained On)</span>
+      </div>
+      <table class="result-table">
+        <thead>
+          <tr><th>Question</th><th>Gold Rows</th><th>Gen 0 Baseline</th><th>Gen 1 Winner</th></tr>
+        </thead>
+        <tbody id="holdout-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+    const sprRaw = (p) => 1 - Math.exp(-6.5 * p) * (Math.cos(9.86 * p) + (6.5 / 9.86) * Math.sin(9.86 * p));
+    const spring = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : sprRaw(p) / sprRaw(1));
+
+    let STATE = null;
+    let pulseRaf = null;
+    let tourTimer = null;
+    let tourPlaying = true;
+    let currentStage = 3;
+    let replayTimers = [];
+    const stepLog = [];
+    const GOLD_ROWS = { h01: 1, h02: 11, h04: 5, h07: 1 };
+
+    const RECORDED_RUN = {
+      id: 'h01',
+      question: 'What is the total deduplicated order revenue in dollars for active customers only (case-insensitive, trimmed)?',
+      tool_calls: 4,
+      recordedRowCount: 1,
+      sql: `WITH dedup_orders AS (
+  SELECT *
+  FROM orders
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1
+)
+SELECT ROUND(SUM(d.amount_cents) / 100.0, 2) AS total_revenue_dollars
+FROM dedup_orders d
+JOIN customers c ON d.customer_id = c.customer_id
+WHERE TRIM(LOWER(c.status)) = 'active';`,
+      columns: ['active_revenue_dollars'],
+      rows: [[89714.38]]
+    };
+
+    const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function toggleDetails() {
+      document.getElementById('details-drawer').classList.toggle('open');
+    }
+
+    function pushStepLog(label, status = 'normal') {
+      stepLog.push({ label, status });
+      while (stepLog.length > 4) stepLog.shift();
+      const ul = document.getElementById('step-log-list');
+      ul.innerHTML = stepLog.map((s, idx) => {
+        const cls = s.status === 'error' ? 'log-row error' : (idx === stepLog.length - 1 ? 'log-row active' : 'log-row');
+        return `<li class="${cls}"><span>${s.label}</span><span>#${idx + 1}</span></li>`;
+      }).join('');
+    }
+
+    function setStage(idx) {
+      currentStage = idx;
+      document.querySelectorAll('#stage-chips .step-chip').forEach((el, i) => el.classList.toggle('active', i === idx));
+      const f = document.getElementById('layer-forks');
+      const p = document.getElementById('layer-prune');
+      const g = document.getElementById('layer-graft');
+      const iso = document.getElementById('layer-isolation');
+      if (f) f.style.opacity = idx >= 1 ? '1' : '0.15';
+      if (p) p.style.opacity = idx >= 2 ? '1' : '0.15';
+      if (g) g.style.opacity = idx >= 3 ? '1' : '0.15';
+      if (iso) iso.style.opacity = idx >= 1 ? '1' : '0.25';
+    }
+
+    function toggleTour() {
+      const btn = document.getElementById('btn-tour');
+      if (tourPlaying) {
+        clearInterval(tourTimer);
+        tourPlaying = false;
+        btn.textContent = 'Play Animation';
+        setStage(3);
+        return;
+      }
+      tourPlaying = true;
+      btn.textContent = 'Pause Animation';
+      startAutoTour();
+    }
+
+    function startAutoTour() {
+      clearInterval(tourTimer);
+      if (reducedMotion()) { setStage(3); return; }
+      let s = 0;
+      setStage(0);
+      tourTimer = setInterval(() => {
+        s = (s + 1) % 4;
+        setStage(s);
+        if (s === 2) replayRecordedRun();
+      }, 2100);
+    }
+
+    function setConduitState(stateName, detailText = '') {
+      const labelEl = document.getElementById('state-text-label');
+      const halo = document.getElementById('agent-halo');
+      const conduit = document.getElementById('conduit-line');
+      const pulse = document.getElementById('conduit-pulse');
+      const errGroup = document.getElementById('conduit-error');
+      const errLabel = document.getElementById('conduit-error-text');
+
+      if (pulseRaf) { cancelAnimationFrame(pulseRaf); pulseRaf = null; }
+      if (halo) { halo.classList.remove('halo-anim'); halo.setAttribute('opacity', '0'); }
+      if (pulse) { pulse.setAttribute('opacity', '0'); }
+      if (errGroup) { errGroup.setAttribute('opacity', '0'); }
+
+      if (stateName === 'idle') {
+        labelEl.textContent = 'State: Idle';
+        if (conduit) { conduit.setAttribute('stroke', '#1B1E19'); conduit.setAttribute('opacity', '0.3'); conduit.classList.remove('flow-dash'); }
+      } else if (stateName === 'writing_sql') {
+        labelEl.textContent = 'State: Writing SQL';
+        if (conduit) { conduit.setAttribute('stroke', '#1B1E19'); conduit.setAttribute('opacity', '0.5'); conduit.classList.remove('flow-dash'); }
+        if (halo) {
+          halo.setAttribute('opacity', '0.85');
+          if (!reducedMotion()) halo.classList.add('halo-anim');
+        }
+      } else if (stateName === 'running_query') {
+        labelEl.textContent = 'State: Running query';
+        if (conduit) { conduit.setAttribute('stroke', '#1E5631'); conduit.setAttribute('opacity', '0.9'); if (!reducedMotion()) conduit.classList.add('flow-dash'); }
+        animatePulse(82, 232, '#1E5631', true);
+      } else if (stateName === 'rows_returned') {
+        const suffix = detailText ? ` (${detailText})` : '';
+        labelEl.textContent = `State: Rows returned${suffix}`;
+        if (conduit) { conduit.setAttribute('stroke', '#1E5631'); conduit.setAttribute('opacity', '0.9'); conduit.classList.remove('flow-dash'); }
+        animatePulse(232, 82, '#1E5631', false);
+      } else if (stateName === 'query_failed') {
+        labelEl.textContent = `State: Query failed${detailText ? ' — ' + detailText : ''}`;
+        if (conduit) { conduit.setAttribute('stroke', '#B84A58'); conduit.setAttribute('opacity', '0.85'); conduit.classList.remove('flow-dash'); }
+        if (errGroup && errLabel) {
+          errLabel.textContent = detailText ? detailText.slice(0, 24) : 'Query failed';
+          errGroup.setAttribute('opacity', '1');
+        }
+      }
+    }
+
+    function animatePulse(xStart, xEnd, color, loop) {
+      const pulse = document.getElementById('conduit-pulse');
+      if (!pulse) return;
+      pulse.setAttribute('fill', color);
+      if (reducedMotion()) {
+        pulse.setAttribute('cx', String((xStart + xEnd) / 2));
+        pulse.setAttribute('opacity', '1');
+        return;
+      }
+      const start = performance.now();
+      const dur = 680;
+      function frame(now) {
+        const elapsed = now - start;
+        const p = loop ? ((elapsed % dur) / dur) : clamp(elapsed / dur);
+        const x = xStart + (xEnd - xStart) * spring(p);
+        pulse.setAttribute('cx', x.toFixed(1));
+        pulse.setAttribute('opacity', '1');
+        if (loop || elapsed < dur) {
+          pulseRaf = requestAnimationFrame(frame);
+        } else {
+          pulse.setAttribute('opacity', '0');
+        }
+      }
+      pulseRaf = requestAnimationFrame(frame);
+    }
+
+    function buildHeroSVG(b, s) {
+      const dateV = b.variants.find(v => v.mutation === 'm01_date_parsing') || { passed: 1, total: 4, tool_calls: 18 };
+      const dupeV = b.variants.find(v => v.mutation === 'm02_dedupe_orders') || { passed: 1, total: 4, tool_calls: 14 };
+      const origVal = s ? s.trunk_file_after_fork_mutation : 'trunk-v0';
+      const forkVal = s ? s.fork_file_after_mutation : 'fork-v1-mutated';
+
+      document.getElementById('hero-svg').innerHTML = `
+        <!-- LEFT COLUMN: Archil Disk Window + Agent <-> DuckDB Conduit -->
+        <g transform="translate(12, 18)">
+          <!-- Mini macOS-style window: Archil Disk -->
+          <rect x="0" y="0" width="310" height="175" rx="9" fill="#FFFDF8" stroke="#1B1E19" stroke-width="1.6" />
+          <circle cx="15" cy="14" r="3.5" fill="#B84A58" />
+          <circle cx="27" cy="14" r="3.5" fill="#D29922" />
+          <circle cx="39" cy="14" r="3.5" fill="#1E5631" />
+          <text x="155" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#1B1E19">Archil Sandbox · trunk</text>
+          <line x1="0" y1="27" x2="310" y2="27" stroke="#1B1E19" stroke-opacity="0.25" stroke-width="1" />
+
+          <rect x="14" y="38" width="282" height="28" rx="5" fill="#F9F5EB" stroke="#1B1E19" stroke-opacity="0.25" />
+          <text x="24" y="56" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1B1E19">genome/prompt.md · skills/</text>
+
+          <rect x="14" y="73" width="282" height="28" rx="5" fill="#F9F5EB" stroke="#1B1E19" stroke-opacity="0.25" />
+          <text x="24" y="91" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1E5631">runner.py (6-step SQL loop)</text>
+
+          <!-- Agent <-> Engraved DuckDB Cylinder (thin line, never crosses tree) -->
+          <circle id="agent-halo" cx="58" cy="136" r="20" fill="rgba(30, 86, 49, 0.25)" opacity="0" />
+          <circle cx="58" cy="136" r="14" fill="#F9F5EB" stroke="#1B1E19" stroke-width="1.5" />
+          <path d="M 58 128 L 63 139 L 58 137 L 53 139 Z" fill="#1E5631" />
+          <text x="58" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#1B1E19">Agent</text>
+
+          <line id="conduit-line" x1="74" y1="136" x2="236" y2="136" stroke="#1B1E19" stroke-width="1.6" opacity="0.3" />
+          <circle id="conduit-pulse" cx="74" cy="136" r="5" fill="#1E5631" opacity="0" />
+
+          <g id="conduit-error" opacity="0">
+            <rect x="106" y="112" width="98" height="17" rx="3" fill="#FAF7F0" stroke="#B84A58" stroke-width="1.1" />
+            <text id="conduit-error-text" x="155" y="124" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#B84A58">Query failed</text>
+          </g>
+
+          <!-- Engraved DuckDB Cylinder -->
+          <g transform="translate(238, 114)">
+            <ellipse cx="18" cy="7" rx="16" ry="5.5" fill="#F9F5EB" stroke="#1B1E19" stroke-width="1.4" />
+            <path d="M 2 7 L 2 31 A 16 5.5 0 0 0 34 31 L 34 7" fill="#F9F5EB" stroke="#1B1E19" stroke-width="1.4" />
+            <path d="M 2 15 A 16 5.5 0 0 0 34 15" fill="none" stroke="#1B1E19" stroke-width="0.9" opacity="0.55" />
+            <path d="M 2 23 A 16 5.5 0 0 0 34 23" fill="none" stroke="#1B1E19" stroke-width="0.9" opacity="0.55" />
+            <text x="18" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#1B1E19">DuckDB</text>
+          </g>
+        </g>
+
+        <!-- Dashed Connector from Archil Window to Trunk -->
+        <path class="flow-dash" d="M 326 105 C 385 105, 420 265, 560 330" fill="none" stroke="#B84A58" stroke-width="1.8" opacity="0.7" />
+
+        <!-- Isolation Proof Mini-Windows (Bottom-Left) -->
+        <g id="layer-isolation" transform="translate(12, 232)">
+          <rect x="0" y="0" width="310" height="158" rx="9" fill="none" stroke="#1E5631" stroke-width="1.4" stroke-dasharray="5 5" />
+          <text x="14" y="22" font-family="Instrument Serif, Georgia, serif" font-size="18" font-weight="700" fill="#1E5631">Archil Isolation Proof</text>
+
+          <rect x="14" y="34" width="282" height="48" rx="6" fill="#FFFDF8" stroke="#1B1E19" stroke-width="1.2" />
+          <text x="24" y="53" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#1B1E19">Original (untouched)</text>
+          <text x="24" y="71" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#60665C">Original: ${origVal}</text>
+
+          <rect x="14" y="92" width="282" height="52" rx="6" fill="rgba(30, 86, 49, 0.08)" stroke="#1E5631" stroke-width="1.4" />
+          <text x="24" y="112" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#1E5631">Fork after edit (isolated)</text>
+          <text x="24" y="131" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#1B1E19">Fork after edit: ${forkVal}</text>
+        </g>
+
+        <!-- CENTER-RIGHT: BOTANICAL GRAFTED TREE -->
+        <g transform="translate(175, 10)">
+          <!-- Soil & Roots -->
+          <path d="M 330 422 Q 420 410 510 422" fill="none" stroke="#1B1E19" stroke-width="1.2" opacity="0.35" />
+          <path d="M 405 418 Q 382 435 358 440 M 420 418 L 420 444 M 435 418 Q 458 435 482 440" fill="none" stroke="#1B1E19" stroke-width="1.3" opacity="0.55" />
+
+          <!-- Original Trunk (Gen 0) -->
+          <path d="M 420 418 C 420 360, 418 312, 420 264" fill="none" stroke="#1B1E19" stroke-width="7.5" stroke-linecap="round" />
+          <path d="M 416 375 L 416 340 M 424 358 L 424 310" fill="none" stroke="#F9F5EB" stroke-width="1" opacity="0.65" />
+          <path d="M 420 264 C 420 212, 420 165, 420 58" fill="none" stroke="#1B1E19" stroke-width="4.2" stroke-linecap="round" opacity="0.25" />
+
+          <!-- Specimen Tag 0: Original Trunk -->
+          <g transform="translate(446, 332)">
+            <line x1="-26" y1="18" x2="0" y2="18" stroke="#1B1E19" stroke-width="1.1" />
+            <circle cx="0" cy="18" r="2.5" fill="#1B1E19" />
+            <rect x="0" y="0" width="212" height="50" rx="6" fill="#FFFDF8" stroke="#1B1E19" stroke-width="1.4" />
+            <text x="12" y="20" font-family="Instrument Serif, Georgia, serif" font-size="18" font-weight="700" fill="#1B1E19">Original agent</text>
+            <text x="12" y="38" font-family="IBM Plex Mono, monospace" font-size="11" fill="#60665C">Gen 0 · ${b.gen0_train.passed}/${b.gen0_train.total} · ${b.gen0_train.tool_calls} calls</text>
+          </g>
+
+          <!-- Layer: Forks (Stage 2+) -->
+          <g id="layer-forks" style="transition: opacity 0.3s ease;">
+            <path d="M 419 278 C 380 250, 315 232, 260 192" fill="none" stroke="#1B1E19" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M 421 278 C 468 250, 538 224, 545 170" fill="none" stroke="#1E5631" stroke-width="3.8" stroke-linecap="round" />
+          </g>
+
+          <!-- Layer: Pruned Branch (Date parsing -> dotted pink line) -->
+          <g id="layer-prune" style="transition: opacity 0.3s ease;">
+            <path class="flow-dash" d="M 260 192 C 238 174, 220 156, 202 134" fill="none" stroke="#B84A58" stroke-width="2.6" stroke-linecap="round" />
+            <line x1="194" y1="126" x2="210" y2="142" stroke="#B84A58" stroke-width="1.8" />
+            <line x1="210" y1="126" x2="194" y2="142" stroke="#B84A58" stroke-width="1.8" />
+
+            <g transform="translate(180, 56)">
+              <line x1="80" y1="62" x2="80" y2="136" stroke="#1B1E19" stroke-width="1.1" />
+              <circle cx="80" cy="136" r="2.5" fill="#1B1E19" />
+              <rect x="0" y="0" width="214" height="62" rx="6" fill="#FFFDF8" stroke="#1B1E19" stroke-width="1.4" />
+              <text x="12" y="21" font-family="Instrument Serif, Georgia, serif" font-size="18.5" font-weight="700" fill="#1B1E19">Date parsing</text>
+              <text x="12" y="38" font-family="IBM Plex Mono, monospace" font-size="11" fill="#60665C">${dateV.passed}/${dateV.total} train · ${dateV.tool_calls} calls</text>
+              <text x="12" y="53" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="#B84A58">Pruned (dotted end)</text>
+            </g>
+          </g>
+
+          <!-- Layer: Grafted Winner Reconnecting to Trunk in Green -->
+          <g id="layer-graft" style="transition: opacity 0.3s ease;">
+            <path d="M 545 170 C 550 128, 484 108, 422 118" fill="none" stroke="#1E5631" stroke-width="4" stroke-linecap="round" />
+            <path d="M 420 120 C 420 92, 420 68, 420 40" fill="none" stroke="#1E5631" stroke-width="5.5" stroke-linecap="round" />
+            <circle cx="420" cy="119" r="8.5" fill="#F9F5EB" stroke="#1E5631" stroke-width="2.4" />
+            <path d="M 420 40 C 404 24, 404 10, 420 6 C 436 10, 436 24, 420 40 Z" fill="#1E5631" />
+            <path d="M 420 40 L 420 12" fill="none" stroke="#F9F5EB" stroke-width="1" />
+
+            <g transform="translate(534, 200)">
+              <line x1="12" y1="-30" x2="26" y2="0" stroke="#1E5631" stroke-width="1.3" />
+              <circle cx="26" cy="0" r="2.8" fill="#1E5631" />
+              <rect x="0" y="0" width="234" height="66" rx="6" fill="#FFFDF8" stroke="#1E5631" stroke-width="1.8" />
+              <text x="12" y="22" font-family="Instrument Serif, Georgia, serif" font-size="19" font-weight="700" fill="#1E5631">Duplicate orders</text>
+              <text x="12" y="40" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1B1E19">${dupeV.passed}/${dupeV.total} train · ${dupeV.tool_calls} calls</text>
+              <text x="12" y="56" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#1E5631">Kept: same score, fewer calls</text>
+            </g>
+          </g>
+        </g>
+      `;
+      setStage(currentStage);
+    }
+
+    function clearReplayTimers() {
+      replayTimers.forEach(t => clearTimeout(t));
+      replayTimers = [];
+    }
+
+    function replayRecordedRun() {
+      clearReplayTimers();
+      stepLog.length = 0;
+      document.getElementById('run-mode-label').textContent = 'Recorded run';
+      document.getElementById('details-mode').textContent = 'Recorded run';
+      document.getElementById('ask-input').value = RECORDED_RUN.question;
+      document.getElementById('full-sql-log').textContent = RECORDED_RUN.sql;
+
+      const box = document.getElementById('ask-result-box');
+      const rc = `${RECORDED_RUN.recordedRowCount} row`;
+      box.innerHTML = `
+        <div style="font-family:IBM Plex Mono,monospace;font-size:11.5px;margin-bottom:4px;color:#1E5631;font-weight:600;">
+          Recorded run (Replay Query) · ${rc} · ${RECORDED_RUN.tool_calls} tool calls
+        </div>
+        <table class="result-table">
+          <thead><tr>${RECORDED_RUN.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+          <tbody>${RECORDED_RUN.rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      `;
+
+      setConduitState('writing_sql');
+      pushStepLog('Writing SQL (recorded)');
+
+      const t1 = setTimeout(() => {
+        setConduitState('running_query');
+        pushStepLog('Running query on DuckDB');
+      }, reducedMotion() ? 0 : 650);
+
+      const t2 = setTimeout(() => {
+        setConduitState('rows_returned', rc);
+        pushStepLog(`Rows returned (${rc})`);
+      }, reducedMotion() ? 0 : 1450);
+
+      replayTimers.push(t1, t2);
+    }
+
+    const FALLBACK_STATE = {
+      smoke: {
+        ok: true,
+        trunk_file_after_fork_mutation: "trunk-v0",
+        fork_file_after_mutation: "fork-v1-mutated"
+      },
+      archil_bench: {
+        gen0_train: { passed: 1, total: 4, tool_calls: 16 },
+        gen0_holdout: {
+          passed: 0, total: 4, tool_calls: 17,
+          details: [
+            { id: "h01", passed: false, reason: "empty_sql", tool_calls: 6 },
+            { id: "h02", passed: false, reason: "empty_sql", tool_calls: 3 },
+            { id: "h04", passed: false, reason: "empty_sql", tool_calls: 5 },
+            { id: "h07", passed: false, reason: "empty_sql", tool_calls: 3 }
+          ]
+        },
+        variants: [
+          { branch: "bench-gen1-b2", mutation: "m02_dedupe_orders", passed: 1, total: 4, tool_calls: 14 },
+          { branch: "bench-gen1-b1", mutation: "m01_date_parsing", passed: 1, total: 4, tool_calls: 18 }
+        ],
+        holdout_questions: ["h01", "h02", "h04", "h07"],
+        gen1_holdout: {
+          passed: 2, total: 4, tool_calls: 15,
+          details: [
+            { id: "h01", passed: true, reason: "ok", tool_calls: 4 },
+            { id: "h02", passed: false, reason: "row_count_mismatch: expected 11, got 1", tool_calls: 6 },
+            { id: "h04", passed: true, reason: "ok", tool_calls: 3 },
+            { id: "h07", passed: false, reason: "empty_sql", tool_calls: 2 }
+          ]
+        }
+      },
+      train_questions: [
+        { id: "t01", question: "What is the total deduplicated order revenue in dollars?" },
+        { id: "t03", question: "Return monthly deduplicated order revenue in dollars (YYYY-MM and revenue_dollars), ordered by month." }
+      ],
+      holdout_questions: [
+        { id: "h01", question: "What is the total deduplicated order revenue in dollars for active customers only (case-insensitive, trimmed)?" },
+        { id: "h02", question: "Return monthly refund totals in dollars (YYYY-MM and refund_dollars), ordered by month." },
+        { id: "h04", question: "Deduplicated order count by product category, bucketing NULL as 'Uncategorized'." },
+        { id: "h07", question: "How many customers are NOT active (case-insensitive, trimmed)?" }
+      ]
+    };
+
+    async function loadState() {
+      try {
+        const res = await fetch('/api/state');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        STATE = await res.json();
+      } catch (_) {
+        STATE = FALLBACK_STATE;
+      }
+      render();
+    }
+
+    function render() {
+      const b = STATE.archil_bench;
+      const s = STATE.smoke;
+      if (b) {
+        buildHeroSVG(b, s);
+        const g0Map = Object.fromEntries(b.gen0_holdout.details.map(d => [d.id, d]));
+        const g1Map = Object.fromEntries(b.gen1_holdout.details.map(d => [d.id, d]));
+        const qText = Object.fromEntries(STATE.holdout_questions.map(q => [q.id, q.question]));
+        document.getElementById('holdout-table').innerHTML = b.holdout_questions.map(qid => {
+          const d0 = g0Map[qid];
+          const d1 = g1Map[qid];
+          return `
+            <tr>
+              <td><strong>${qid}</strong>: ${qText[qid] || ''}</td>
+              <td>${GOLD_ROWS[qid] ?? '?'}</td>
+              <td style="color:#B84A58;">FAIL (${d0.reason})</td>
+              <td style="color:${d1.passed ? '#1E5631' : '#B84A58'};">${d1.passed ? 'PASS' : 'FAIL'} (${d1.reason}, ${d1.tool_calls} tools)</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const presets = [
+        { id: 't01', split: 'train', label: 't01: Deduplicated revenue ($)' },
+        { id: 't03', split: 'train', label: 't03: Monthly revenue (3 dates)' },
+        { id: 'h01', split: 'holdout', label: 'h01: Active customer revenue' },
+        { id: 'h04', split: 'holdout', label: 'h04: Orders by category' },
+      ];
+      document.getElementById('preset-buttons').innerHTML = presets.map(p => `
+        <button class="chip" onclick="askPreset('${p.id}','${p.split}')">${p.label}</button>
+      `).join('');
+
+      replayRecordedRun();
+      startAutoTour();
+    }
+
+    function askPreset(qid, split) {
+      const list = split === 'train' ? STATE.train_questions : STATE.holdout_questions;
+      const q = list.find(x => x.id === qid);
+      if (!q) return;
+      document.getElementById('ask-input').value = q.question;
+      askQuestion(qid, split);
+    }
+
+    async function askQuestion(qid = '', split = 'train') {
+      const input = document.getElementById('ask-input').value.trim();
+      if (!input) return;
+      clearReplayTimers();
+      const btn = document.getElementById('btn-ask');
+      const box = document.getElementById('ask-result-box');
+      btn.disabled = true;
+
+      document.getElementById('run-mode-label').textContent = 'Live query';
+      document.getElementById('details-mode').textContent = 'Live query';
+      setConduitState('writing_sql');
+      pushStepLog('Writing SQL (live)');
+      box.innerHTML = '<div style="font-family:IBM Plex Mono,monospace;font-size:12px;color:#60665C;">Agent writing SQL...</div>';
+
+      try {
+        setConduitState('running_query');
+        pushStepLog('Running query on DuckDB');
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: input, id: qid, split })
+        });
+        const data = await res.json();
+
+        if (data.error || (data.preview && data.preview.error)) {
+          const errMsg = data.error || data.preview.error;
+          setConduitState('query_failed', errMsg);
+          pushStepLog('Query failed', 'error');
+          box.innerHTML = `<div style="font-family:IBM Plex Mono,monospace;font-size:12px;color:#B84A58;">Query failed: ${errMsg}</div>`;
+          document.getElementById('full-sql-log').textContent = data.result?.sql || errMsg;
+          return;
+        }
+
+        const rows = data.preview?.rows || [];
+        const rc = `${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`;
+        setConduitState('rows_returned', rc);
+        pushStepLog(`Rows returned (${rc})`);
+        document.getElementById('full-sql-log').textContent = data.result?.sql || '(no SQL returned)';
+
+        let tableHtml = '';
+        if (data.preview?.columns?.length) {
+          tableHtml = `<table class="result-table"><thead><tr>${data.preview.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${
+            rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')
+          }</tbody></table>`;
+        }
+        box.innerHTML = `
+          <div style="font-family:IBM Plex Mono,monospace;font-size:11.5px;margin-bottom:4px;color:#1E5631;font-weight:600;">
+            Live query · ${rc} · ${data.result.tool_calls} tool calls
+          </div>
+          ${tableHtml}
+        `;
+      } catch (err) {
+        setConduitState('query_failed', String(err));
+        pushStepLog('Query failed', 'error');
+        box.innerHTML = `<div style="font-family:IBM Plex Mono,monospace;font-size:12px;color:#B84A58;">Query failed: ${err}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
