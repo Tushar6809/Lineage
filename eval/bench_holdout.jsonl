@@ -1,0 +1,4 @@
+{"id": "h01", "question": "What is the total deduplicated order revenue in dollars for active customers only (case-insensitive, trimmed)?", "ordered": false}
+{"id": "h02", "question": "Return monthly refund totals in dollars (YYYY-MM and refund_dollars), ordered by month.", "ordered": true}
+{"id": "h04", "question": "Deduplicated order count by product category, bucketing NULL as 'Uncategorized'.", "ordered": false}
+{"id": "h07", "question": "How many customers are NOT active (case-insensitive, trimmed)?", "ordered": false}

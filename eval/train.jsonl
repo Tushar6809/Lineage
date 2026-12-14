@@ -1,0 +1,20 @@
+{"id": "t01", "question": "What is the total deduplicated order revenue in dollars?", "ordered": false}
+{"id": "t02", "question": "How many distinct active customers are there (case-insensitive, ignoring trailing spaces)?", "ordered": false}
+{"id": "t03", "question": "Return monthly deduplicated order revenue in dollars (YYYY-MM and revenue_dollars), ordered by month.", "ordered": true}
+{"id": "t04", "question": "How many deduplicated orders have an orphan customer_id that does not exist in customers?", "ordered": false}
+{"id": "t05", "question": "Top 5 customers by deduplicated order spend in dollars, excluding orphan orders. Return customer_id, name, and spend_dollars, ordered by spend_dollars DESC, customer_id ASC.", "ordered": true}
+{"id": "t06", "question": "Return deduplicated order revenue in dollars by product category, bucketing NULL categories as 'Uncategorized'.", "ordered": false}
+{"id": "t07", "question": "What is the total refunded amount in dollars?", "ordered": false}
+{"id": "t08", "question": "What is the refund rate as a percentage of deduplicated orders (rounded to 2 decimal places)?", "ordered": false}
+{"id": "t09", "question": "Total payments in dollars by payment method.", "ordered": false}
+{"id": "t10", "question": "How many deduplicated orders have no matching payment record?", "ordered": false}
+{"id": "t11", "question": "For each country, return the number of active customers (case-insensitive, trimmed).", "ordered": false}
+{"id": "t12", "question": "Return the net revenue in dollars (deduplicated order revenue minus total refunds).", "ordered": false}
+{"id": "t13", "question": "Which month (YYYY-MM) had the highest deduplicated order count? Return month and order_count.", "ordered": false}
+{"id": "t14", "question": "Return the count of duplicate rows in the orders table (extra rows beyond unique order_ids).", "ordered": false}
+{"id": "t15", "question": "Average deduplicated order value in dollars (rounded to 2 decimal places).", "ordered": false}
+{"id": "t16", "question": "Count of refunds by reason.", "ordered": false}
+{"id": "t17", "question": "Total deduplicated order revenue in dollars from orphan orders only.", "ordered": false}
+{"id": "t18", "question": "How many products have a NULL category?", "ordered": false}
+{"id": "t19", "question": "Total payments in dollars made in 2025-03 (using the payment date column).", "ordered": false}
+{"id": "t20", "question": "Top 3 products by total deduplicated quantity sold. Return product_id, name, and total_qty ordered by total_qty DESC, product_id ASC.", "ordered": true}

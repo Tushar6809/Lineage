@@ -1,0 +1,10 @@
+{"id": "h01", "question": "What is the total deduplicated order revenue in dollars for active customers only (case-insensitive, trimmed)?", "ordered": false}
+{"id": "h02", "question": "Return monthly refund totals in dollars (YYYY-MM and refund_dollars), ordered by month.", "ordered": true}
+{"id": "h03", "question": "How many distinct customers placed at least one deduplicated order (excluding orphan customer_ids)?", "ordered": false}
+{"id": "h04", "question": "Deduplicated order count by product category, bucketing NULL as 'Uncategorized'.", "ordered": false}
+{"id": "h05", "question": "Total payments in dollars for orders that were NOT refunded.", "ordered": false}
+{"id": "h06", "question": "Top 3 countries by deduplicated order revenue in dollars (excluding orphan orders). Return country and revenue_dollars ordered by revenue_dollars DESC, country ASC.", "ordered": true}
+{"id": "h07", "question": "How many customers are NOT active (case-insensitive, trimmed)?", "ordered": false}
+{"id": "h08", "question": "Total deduplicated order revenue in dollars in Q1 2025 (Jan, Feb, Mar).", "ordered": false}
+{"id": "h09", "question": "Average payment amount in dollars by payment method (rounded to 2 decimal places).", "ordered": false}
+{"id": "h10", "question": "How many orders have a refund amount greater than $100?", "ordered": false}

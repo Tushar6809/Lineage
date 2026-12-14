@@ -1,0 +1,192 @@
+{
+  "h01": {
+    "columns": [
+      "active_revenue_dollars"
+    ],
+    "rows": [
+      [
+        89714.38
+      ]
+    ],
+    "ordered": false
+  },
+  "h02": {
+    "columns": [
+      "month",
+      "refund_dollars"
+    ],
+    "rows": [
+      [
+        "0002-04",
+        319.96
+      ],
+      [
+        "0004-11",
+        319.96
+      ],
+      [
+        "0006-08",
+        149.99
+      ],
+      [
+        "0006-11",
+        199.96
+      ],
+      [
+        "2025-01",
+        2552.81
+      ],
+      [
+        "2025-02",
+        2248.83
+      ],
+      [
+        "2025-03",
+        691.84
+      ],
+      [
+        "2025-04",
+        3108.78
+      ],
+      [
+        "2025-05",
+        3604.71
+      ],
+      [
+        "2025-06",
+        5024.73
+      ],
+      [
+        "2025-07",
+        138.93
+      ]
+    ],
+    "ordered": true
+  },
+  "h03": {
+    "columns": [
+      "ordering_customers"
+    ],
+    "rows": [
+      [
+        119
+      ]
+    ],
+    "ordered": false
+  },
+  "h04": {
+    "columns": [
+      "category",
+      "order_count"
+    ],
+    "rows": [
+      [
+        "Apparel",
+        93
+      ],
+      [
+        "Electronics",
+        82
+      ],
+      [
+        "Home",
+        109
+      ],
+      [
+        "Uncategorized",
+        161
+      ],
+      [
+        "Books",
+        55
+      ]
+    ],
+    "ordered": false
+  },
+  "h05": {
+    "columns": [
+      "non_refunded_payments_dollars"
+    ],
+    "rows": [
+      [
+        102907.63
+      ]
+    ],
+    "ordered": false
+  },
+  "h06": {
+    "columns": [
+      "country",
+      "revenue_dollars"
+    ],
+    "rows": [
+      [
+        "UK",
+        31471.88
+      ],
+      [
+        "US",
+        26583.59
+      ],
+      [
+        "DE",
+        23243.68
+      ]
+    ],
+    "ordered": true
+  },
+  "h07": {
+    "columns": [
+      "non_active_customers"
+    ],
+    "rows": [
+      [
+        33
+      ]
+    ],
+    "ordered": false
+  },
+  "h08": {
+    "columns": [
+      "q1_revenue_dollars"
+    ],
+    "rows": [
+      [
+        58980.13
+      ]
+    ],
+    "ordered": false
+  },
+  "h09": {
+    "columns": [
+      "method",
+      "avg_dollars"
+    ],
+    "rows": [
+      [
+        "card",
+        264.65
+      ],
+      [
+        "wallet",
+        230.61
+      ],
+      [
+        "bank_transfer",
+        278.97
+      ]
+    ],
+    "ordered": false
+  },
+  "h10": {
+    "columns": [
+      "large_refunds"
+    ],
+    "rows": [
+      [
+        38
+      ]
+    ],
+    "ordered": false
+  }
+}

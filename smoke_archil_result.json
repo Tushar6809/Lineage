@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "trunk_id": "01a26e29-ffe6-775d-9d47-4b9129f01109",
+  "fork_id": "01a26e2a-1882-749a-b7c1-4683fb2021d9",
+  "create_ms": 3445.1,
+  "checkpoint_ms": 1947.4,
+  "fork_ms": 2394.8,
+  "trunk_file_after_fork_mutation": "trunk-v0",
+  "fork_file_after_mutation": "fork-v1-mutated"
+}

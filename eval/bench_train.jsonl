@@ -1,0 +1,4 @@
+{"id": "t01", "question": "What is the total deduplicated order revenue in dollars?", "ordered": false}
+{"id": "t02", "question": "How many distinct active customers are there (case-insensitive, ignoring trailing spaces)?", "ordered": false}
+{"id": "t03", "question": "Return monthly deduplicated order revenue in dollars (YYYY-MM and revenue_dollars), ordered by month.", "ordered": true}
+{"id": "t07", "question": "What is the total refunded amount in dollars?", "ordered": false}

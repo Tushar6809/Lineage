@@ -1,0 +1,174 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "train_questions": [
+    "t01",
+    "t02",
+    "t03",
+    "t07"
+  ],
+  "holdout_questions": [
+    "h01",
+    "h02",
+    "h04",
+    "h07"
+  ],
+  "gen0_train": {
+    "passed": 1,
+    "total": 4,
+    "tool_calls": 16
+  },
+  "gen0_holdout": {
+    "passed": 0,
+    "total": 4,
+    "tool_calls": 17,
+    "details": [
+      {
+        "id": "h01",
+        "passed": false,
+        "reason": "empty_sql",
+        "sql": "",
+        "tool_calls": 6
+      },
+      {
+        "id": "h02",
+        "passed": false,
+        "reason": "empty_sql",
+        "sql": "",
+        "tool_calls": 3
+      },
+      {
+        "id": "h04",
+        "passed": false,
+        "reason": "empty_sql",
+        "sql": "",
+        "tool_calls": 5
+      },
+      {
+        "id": "h07",
+        "passed": false,
+        "reason": "empty_sql",
+        "sql": "",
+        "tool_calls": 3
+      }
+    ]
+  },
+  "variants": [
+    {
+      "branch": "bench-gen1-b2",
+      "mutation": "m02_dedupe_orders",
+      "fork_ms": 2488.2,
+      "passed": 1,
+      "total": 4,
+      "score": 0.25,
+      "tool_calls": 14,
+      "details": [
+        {
+          "id": "t01",
+          "passed": false,
+          "reason": "empty_sql",
+          "sql": "",
+          "tool_calls": 2
+        },
+        {
+          "id": "t02",
+          "passed": false,
+          "reason": "empty_sql",
+          "sql": "",
+          "tool_calls": 3
+        },
+        {
+          "id": "t03",
+          "passed": false,
+          "reason": "sql_error: Catalog Error: Scalar Function with name to_char does not exist!\nDid you mean \"to_hours\"?\n\nLINE 14: SELECT to_char(date_trunc('month', order_dt), 'YYYY-MM') AS month...\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "sql": "WITH dedup AS (\n    SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) AS rn\n    FROM orders\n), parsed AS (\n    SELECT amount_cents, updated_at,\n        COALESCE(\n            TRY_CAST(order_date AS DATE),\n            TRY_CAST(STRPTIME(order_date, '%m-%d-%y') AS DATE),\n            TRY_CAST(STRPTIME(order_date, '%d/%m/%Y') AS DATE)\n        ) AS order_dt\n    FROM dedup\n    WHERE rn = 1\n)\nSELECT to_char(date_trunc('month', order_dt), 'YYYY-MM') AS month, SUM(amount_cents)/100.0 AS revenue_dollars\nFROM parsed\nWHERE order_dt IS NOT NULL\nGROUP BY month\nORDER BY month;",
+          "tool_calls": 6
+        },
+        {
+          "id": "t07",
+          "passed": true,
+          "reason": "ok",
+          "sql": "SELECT SUM(amount_dollars) AS total_refunded FROM \"refunds \" WHERE amount_dollars IS NOT NULL;",
+          "tool_calls": 3
+        }
+      ]
+    },
+    {
+      "branch": "bench-gen1-b1",
+      "mutation": "m01_date_parsing",
+      "fork_ms": 3324.4,
+      "passed": 1,
+      "total": 4,
+      "score": 0.25,
+      "tool_calls": 18,
+      "details": [
+        {
+          "id": "t01",
+          "passed": false,
+          "reason": "empty_sql",
+          "sql": "",
+          "tool_calls": 6
+        },
+        {
+          "id": "t02",
+          "passed": true,
+          "reason": "ok",
+          "sql": "SELECT COUNT(DISTINCT TRIM(LOWER(email))) AS distinct_active_customers FROM customers WHERE TRIM(LOWER(status)) = 'active'",
+          "tool_calls": 4
+        },
+        {
+          "id": "t03",
+          "passed": false,
+          "reason": "empty_sql",
+          "sql": "",
+          "tool_calls": 6
+        },
+        {
+          "id": "t07",
+          "passed": false,
+          "reason": "empty_sql",
+          "sql": "",
+          "tool_calls": 2
+        }
+      ]
+    }
+  ],
+  "winner_branch": "bench-gen1-b2",
+  "winner_mutation": "m02_dedupe_orders",
+  "accepted": true,
+  "regressed": [],
+  "gen1_holdout": {
+    "passed": 2,
+    "total": 4,
+    "tool_calls": 15,
+    "details": [
+      {
+        "id": "h01",
+        "passed": true,
+        "reason": "ok",
+        "sql": "WITH dedup_orders AS (\n  SELECT *\n  FROM orders\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1\n)\nSELECT SUM(d.amount_cents) / 100.0 AS total_revenue_dollars\nFROM dedup_orders d\nJOIN customers c ON d.customer_id = c.customer_id\nWHERE TRIM(LOWER(c.status)) = 'active';",
+        "tool_calls": 4
+      },
+      {
+        "id": "h02",
+        "passed": false,
+        "reason": "row_count_mismatch: expected 11, got 1",
+        "sql": "SELECT STRPTIME('03-13-25','%m-%d-%y')",
+        "tool_calls": 6
+      },
+      {
+        "id": "h04",
+        "passed": true,
+        "reason": "ok",
+        "sql": "WITH dedup_orders AS (\n    SELECT *\n    FROM orders\n    QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1\n)\nSELECT COALESCE(p.category, 'Uncategorized') AS category,\n       COUNT(DISTINCT d.order_id) AS order_count\nFROM dedup_orders d\nJOIN products p ON d.product_id = p.product_id\nGROUP BY 1\nORDER BY order_count DESC;",
+        "tool_calls": 3
+      },
+      {
+        "id": "h07",
+        "passed": false,
+        "reason": "empty_sql",
+        "sql": "",
+        "tool_calls": 2
+      }
+    ]
+  }
+}
