@@ -4,9 +4,11 @@
 
 Test changes to a SQL agent without touching the original.
 
+**Demo Video:** https://youtu.be/xyq9sTP0p4c
+
 ## Benchmark & Proof (Real Archil Sandboxes)
 
-- **Holdout accuracy (`openai/gpt-oss-120b`, `eval/bench_holdout.jsonl`)**: `0/4` (Gen 0 baseline, 17 tool calls) → **`2/4`** (Gen 1 winner `m02_dedupe_orders`, 15 tool calls) — measured on held-out questions never seen during training ([lineage_archil_bench.json](lineage_archil_bench.json)).
+- On 4 held out questions, the baseline got 0/4 and the selected variant got 2/4. All 4 baseline failures were logged as empty SQL, so this run doesn't establish the change improved accuracy ([lineage_archil_bench.json](lineage_archil_bench.json)).
 - **Training selection (`eval/bench_train.jsonl`)**: Both `Date parsing` (`m01_date_parsing`, 18 tool calls) and `Duplicate orders` (`m02_dedupe_orders`, 14 tool calls) scored `1/4`; `Duplicate orders` was kept via tie-break on fewest tool calls.
 - **Archil Isolation Smoke Test** ([smoke_archil_result.json](smoke_archil_result.json)):
   - Checkpoint: `1947.4 ms` | Fork: `2394.8 ms`
